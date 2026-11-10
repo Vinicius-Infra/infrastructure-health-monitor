@@ -1,24 +1,31 @@
-# 🚀 GoLang Microservice - [Go-Monitor-Service]
+# 🚀 Infrastructure Health Monitor (Go)
 
-Este microsserviço é responsável por monitorar a saúde e as métricas de performance do ecossistema de microsserviços, integrando-se via Apache Kafka para coletar eventos de auditoria em tempo real.
+Serviço em Go que monitora a saúde do ecossistema de microsserviços. A cada 10 segundos ele verifica se os bancos PostgreSQL dos serviços estão respondendo e mostra o status de cada um no terminal.
+
+| Serviço monitorado | Banco | Porta |
+| --- | --- | --- |
+| [audit-event-consumer](https://github.com/Vinicius-Infra/audit-event-consumer) (Java) | `microservicesdb` | 5433 |
+| [user-management-service](https://github.com/Vinicius-Infra/user-management-service) (Kotlin) | `demo_db` | 5434 |
 
 ## 🛠️ Tecnologias
-- **GoLang** (1.21+)
-- **Gin Gonic** (ou o framework que você estiver usando)
-- **Kafka Go** (segmentio/kafka-go)
+- **Go**
+- **database/sql** + driver **lib/pq** (PostgreSQL)
+- **Docker** / Docker Compose
 
-## 🏗️ Arquitetura
-Este serviço consome/produz eventos para o tópico `audit-log-topic` no Apache Kafka, permitindo a comunicação assíncrona com os serviços Kotlin e Java.
+## 🏗️ Como funciona
+1. Abre uma conexão com cada banco usando `database/sql`.
+2. Executa `Ping()` para confirmar que o banco está acessível.
+3. Mostra `✅ ONLINE` ou `❌ OFFLINE` com a porta e o erro, se houver.
+4. Espera 10 segundos e repete.
 
 ## 🚀 Como rodar
-1. Garanta que o Kafka esteja de pé no Docker.
-2. Configure as variáveis de ambiente:
+1. Suba os bancos dos dois serviços (o `docker-compose` de cada repositório).
+2. Execute:
    ```bash
-   export KAFKA_BROKER="localhost:9092"
+   go run main.go
+   ```
 
-3. Execute: 
-go run main.go
-
-
-
-
+## 🔭 Próximos passos
+- Ler as conexões de variáveis de ambiente em vez de valores fixos no código.
+- Expor o status por um endpoint HTTP `/health` e métricas para Prometheus.
+- Consumir os eventos do tópico `audit-log-topic` no Apache Kafka.
