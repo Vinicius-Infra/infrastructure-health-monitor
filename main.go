@@ -42,14 +42,6 @@ func checkDatabase(serviceName string, port int) {
 	}
 }
 
-// Função auxiliar para saber qual banco conectar baseado na porta
-func getDBName(port int) string {
-	if port == 5433 {
-		return "microservicesdb" // Banco da Java
-	}
-	return "demo_db" // Banco da Kotlin
-}
-
 func main() {
 	fmt.Println("🚀 Iniciando Monitor de Infraestrutura (Go)...")
 	fmt.Println("----------------------------------------------")
